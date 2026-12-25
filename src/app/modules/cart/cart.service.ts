@@ -54,7 +54,7 @@ async function updateCartQuantity(
       drone: use_object_id(droneId),
     },
     { quantity: newQuantity },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!result) {

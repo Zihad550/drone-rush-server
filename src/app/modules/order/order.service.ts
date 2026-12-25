@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import status from "http-status";
-import mongoose from "mongoose";
+import mongoose, { type Types } from "mongoose";
 import QueryBuilder from "../../builder/QueryBuilder";
 import AppError from "../../errors/AppError";
 import type { IJwtPayload } from "../../interface";
@@ -79,7 +79,7 @@ async function getOrderByIdFromDB(id: string) {
 }
 
 function totalDronePrice(
-  drones: IDrone[],
+  drones: Pick<IDrone, "_id" | "price">[],
   cart_drones: { _id: string; quantity: number }[],
 ) {
   let total_price = 0;
@@ -214,7 +214,10 @@ async function updateOrderStatusIntoDB({
   if (user.role === "user" && orderExists.status === "COMPLETED")
     throw new AppError(status.BAD_REQUEST, "Order is already completed!");
 
-  const drones = await Drone.find({ _id: { $in: orderExists.drones } });
+  // mongoose casts each drones subdocument to its own _id, not to its drone id
+  const drones = await Drone.find({
+    _id: { $in: orderExists.drones as unknown as Types.ObjectId[] },
+  });
 
   const session = await mongoose.startSession();
   try {

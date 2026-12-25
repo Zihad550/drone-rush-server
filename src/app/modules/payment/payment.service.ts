@@ -1,4 +1,5 @@
 import status from "http-status";
+import type { Types } from "mongoose";
 import { uploadBufferToCloudinary } from "../../config/cloudinary.config";
 import AppError from "../../errors/AppError";
 import { generate_pdf, type IInvoiceData } from "../../utils/invoice";
@@ -20,7 +21,7 @@ async function successPayment(query: Record<string, string>) {
     const updated_payment = await Payment.findOneAndUpdate(
       { transactionId: query.transactionId },
       { status: PAYMENT_STATUS.PAID },
-      { new: true, runValidators: true, session },
+      { returnDocument: "after", runValidators: true, session },
     ).populate("user");
 
     if (!updated_payment)
@@ -60,7 +61,7 @@ async function successPayment(query: Record<string, string>) {
 
     for (const drone of order.drones) {
       await Drone.findOneAndUpdate(
-        { _id: drone.id },
+        { _id: drone.id as Types.ObjectId },
         {
           $inc: { quantity: -drone.quantity },
         },
@@ -101,7 +102,7 @@ async function failPayment(query: Record<string, string>) {
     const updated_payment = await Payment.findOneAndUpdate(
       { transactionId: query.transactionId },
       { status: PAYMENT_STATUS.FAILED },
-      { new: true, runValidators: true, session },
+      { returnDocument: "after", runValidators: true, session },
     );
     if (!updated_payment) throw new Error("Payment not found");
 
@@ -129,7 +130,7 @@ async function cancelPayment(query: Record<string, string>) {
     const updated_payment = await Payment.findOneAndUpdate(
       { transactionId: query.transactionId },
       { status: PAYMENT_STATUS.CANCELLED },
-      { new: true, runValidators: true, session },
+      { returnDocument: "after", runValidators: true, session },
     );
     if (!updated_payment) throw new Error("Payment not found");
 

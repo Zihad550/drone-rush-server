@@ -55,7 +55,7 @@ async function updateShippingInformationIntoDB(
   payload: Partial<IShippingInfo>,
 ) {
   const result = await ShippingInformation.findByIdAndUpdate(id, payload, {
-    new: true,
+    returnDocument: "after",
   }).populate("user");
 
   return result;

@@ -76,7 +76,7 @@ async function updateReviewIntoDB(
   const review = await Review.findOneAndUpdate(
     { _id: use_object_id(reviewId), user: use_object_id(user.id) },
     payload,
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!review) {

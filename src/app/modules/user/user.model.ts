@@ -55,9 +55,8 @@ const userSchema = new Schema<IUser, IUserModelType>(
   },
 );
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   this.password = await argon2.hash(this.password);
-  next();
 });
 
 userSchema.post("save", (doc, next) => {

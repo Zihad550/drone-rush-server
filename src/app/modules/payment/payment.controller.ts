@@ -54,18 +54,16 @@ const validatePayment = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-const getInvoiceDownloadUrl = catchAsync(
-  async (req: Request, res: Response) => {
-    const { paymentId } = req.params;
-    const result = await PaymentServices.getInvoiceDownloadUrl(paymentId);
-    sendResponse(res, {
-      statusCode: 200,
-      success: true,
-      message: "Invoice download URL retrieved successfully",
-      data: result,
-    });
-  },
-);
+const getInvoiceDownloadUrl = catchAsync(async (req, res) => {
+  const { paymentId } = req.params;
+  const result = await PaymentServices.getInvoiceDownloadUrl(paymentId);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Invoice download URL retrieved successfully",
+    data: result,
+  });
+});
 
 export const PaymentController = {
   successPayment,

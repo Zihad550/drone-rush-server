@@ -25,7 +25,9 @@ async function createCategoryIntoDB(payload: ICategory) {
 }
 
 async function updateCategoryIntoDB(id: string, payload: Partial<ICategory>) {
-  return await Category.findByIdAndUpdate(id, payload, { new: true });
+  return await Category.findByIdAndUpdate(id, payload, {
+    returnDocument: "after",
+  });
 }
 
 async function deleteCategoryFromDB(id: string) {

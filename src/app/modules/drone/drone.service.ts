@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import status from "http-status";
-import type { FilterQuery, PipelineStage } from "mongoose";
+import type { PipelineStage, QueryFilter } from "mongoose";
 import AppError from "../../errors/AppError";
 import { send_image_to_cloudinary } from "../../utils/sendImageToCloudinary";
 import { use_object_id } from "../../utils/useObjectId";
@@ -93,7 +93,7 @@ async function getDronesFromDB(
 
   // Apply filters
   // biome-ignore lint/suspicious/noExplicitAny: can filte on any field
-  const matchFilter: Record<string, FilterQuery<any>> = {};
+  const matchFilter: Record<string, QueryFilter<any>> = {};
   if (category && Array.isArray(category)) {
     matchFilter.category = { $in: category };
   }
@@ -273,7 +273,7 @@ async function updateDroneByIdFromDB(
   }
 
   const data = await Drone.findOneAndUpdate({ _id: id }, payload, {
-    new: true,
+    returnDocument: "after",
   });
   if (!data) throw new AppError(status.NOT_FOUND, "Drone not found!");
   return data;

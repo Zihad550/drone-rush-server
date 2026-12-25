@@ -50,7 +50,9 @@ async function update_brand_into_db(
     const { secure_url } = await send_image_to_cloudinary(image_name, path);
     if (typeof secure_url === "string") payload.logo = secure_url;
   }
-  const brand = await Brand.findByIdAndUpdate(id, payload, { new: true });
+  const brand = await Brand.findByIdAndUpdate(id, payload, {
+    returnDocument: "after",
+  });
   if (!brand) {
     throw new Error("Brand not found");
   }
